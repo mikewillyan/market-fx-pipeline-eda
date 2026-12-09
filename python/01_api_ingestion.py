@@ -1,6 +1,7 @@
 """Fetch historical daily ECB reference FX rates from the Frankfurter REST API."""
 
-from datetime import datetime, timezone
+import argparse
+from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import time
@@ -12,8 +13,8 @@ import pandas as pd
 API_BASE_URL = "https://api.frankfurter.app"
 BASE_CURRENCY = "EUR"
 TARGET_CURRENCIES = ("USD", "BRL", "GBP", "CHF", "JPY")
-START_DATE = "2024-01-01"
-END_DATE = "2026-12-09"
+DEFAULT_START_DATE = "2024-01-01"
+DEFAULT_END_DATE = date.today().isoformat()
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT_DIR / "data" / "raw"
@@ -69,11 +70,20 @@ def normalize_payload(payload: dict, ingested_at: str) -> pd.DataFrame:
     return df.sort_values(["currency_pair", "rate_date"]).reset_index(drop=True)
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse optional CLI date range overrides."""
+    parser = argparse.ArgumentParser(description="Ingest ECB FX reference rates from Frankfurter API.")
+    parser.add_argument("--start", default=DEFAULT_START_DATE, help="Start date (YYYY-MM-DD)")
+    parser.add_argument("--end", default=DEFAULT_END_DATE, help="End date (YYYY-MM-DD)")
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     ingested_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    payload = fetch_fx_series(START_DATE, END_DATE)
+    payload = fetch_fx_series(args.start, args.end)
     df = normalize_payload(payload, ingested_at)
 
     output_csv = RAW_DIR / "fx_rates_raw.csv"
@@ -82,8 +92,8 @@ def main() -> None:
     metadata = {
         "source": "Frankfurter API (European Central Bank reference rates)",
         "base_currency": payload["base"],
-        "requested_start": START_DATE,
-        "requested_end": END_DATE,
+        "requested_start": args.start,
+        "requested_end": args.end,
         "actual_min_date": df["rate_date"].min().strftime("%Y-%m-%d"),
         "actual_max_date": df["rate_date"].max().strftime("%Y-%m-%d"),
         "trading_days": int(df["rate_date"].nunique()),

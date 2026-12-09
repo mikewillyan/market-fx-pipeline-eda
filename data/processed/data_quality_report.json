@@ -4,6 +4,9 @@
   "null_exchange_rates": 0,
   "non_positive_rates": 0,
   "expected_trading_days": 753,
+  "expected_weekdays": 769,
+  "non_trading_weekdays_ecb_holidays": 16,
+  "calendar_coverage_pct": 97.92,
   "missing_days_by_pair": {
     "EUR/BRL": 0,
     "EUR/CHF": 0,

@@ -21,12 +21,12 @@ Cross-border FinTech and Private Banking desks operating across Europe (`EUR`, `
 
 | Stage | Script | Responsibility | Output |
 | :--- | :--- | :--- | :--- |
-| **1. API Ingestion** | [`01_api_ingestion.py`](python/01_api_ingestion.py) | Fetches historical ECB daily FX quotes with retry/backoff and flattens JSON payloads | `data/raw/fx_rates_raw.csv` (`3,765` rows) |
-| **2. Quality & ETL** | [`02_data_quality_etl.py`](python/02_data_quality_etl.py) | Validates schema, duplicates, nulls, and non-positive rates; engineers returns, MAs, 30d rolling volatility, drawdowns, and Z-score shock flags | `data/processed/fx_rates_enriched.csv` |
+| **1. API Ingestion** | [`01_api_ingestion.py`](python/01_api_ingestion.py) | Fetches historical ECB daily FX quotes (`--start`/`--end`, defaulting to today) with retry/backoff and flattens JSON payloads | `data/raw/fx_rates_raw.csv` (`3,765` rows) |
+| **2. Quality & ETL** | [`02_data_quality_etl.py`](python/02_data_quality_etl.py) | Validates schema, duplicates, nulls, non-positive rates, and weekday calendar coverage; engineers returns, MAs, 30d rolling/EWMA volatility, drawdowns, and causal 60d Z-score shock flags | `data/processed/fx_rates_enriched.csv` |
 | **3. Statistical EDA** | [`03_statistical_eda.py`](python/03_statistical_eda.py) | Computes annualized volatility, 95% daily VaR, max drawdown, monthly regimes, and daily return correlation matrix | `data/processed/summary_metrics.csv` |
 | **4. Visual Walkthrough** | [`04_fx_eda_walkthrough.ipynb`](python/04_fx_eda_walkthrough.ipynb) | Step-by-step notebook explaining ingestion, Quality Gate, engineered features, inline charts, and treasury takeaways | Executed notebook with inline tables & charts |
 
-**Automated Data Quality Report (`data_quality_report.json`):** `3,765` input rows • `753` trading days per pair • `0` duplicate keys • `0` null or non-positive rates • `0` missing trading days (`quality_passed: true`).
+**Automated Data Quality Report (`data_quality_report.json`):** `3,765` input rows • `753` trading days per pair (`97.92%` weekday coverage; `16` ECB bank holidays) • `0` duplicate keys • `0` null or non-positive rates • `0` missing pair days (`quality_passed: true`).
 
 ---
 
@@ -36,11 +36,13 @@ Cross-border FinTech and Private Banking desks operating across Europe (`EUR`, `
 
 | Currency Pair | Start Rate | End Rate | Cumulative Return | Annualized Volatility | Daily VaR (95%) | Max Drawdown | Shock Days ($\|z\| \ge 2.5$) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`EUR/BRL`** | `5.3618` | `6.1893` | `+15.43%` | **`13.76%`** | `-1.07%` | **`-16.53%`** | `16` |
-| `EUR/JPY` | `156.3300` | `175.3800` | `+12.19%` | `8.17%` | `-0.83%` | `-11.25%` | `19` |
-| `EUR/USD` | `1.1050` | `1.0880` | `-1.54%` | `6.60%` | `-0.62%` | `-9.80%` | `18` |
-| `EUR/CHF` | `0.9260` | `0.9303` | `+0.46%` | `4.79%` | `-0.48%` | `-9.23%` | `16` |
-| `EUR/GBP` | `0.8690` | `0.8339` | `-4.04%` | `4.02%` | `-0.37%` | `-5.84%` | `20` |
+| **`EUR/BRL`** | `5.3618` | `6.1893` | `+15.43%` | **`13.76%`** | `-1.07%` | **`-16.53%`** | `26` |
+| `EUR/JPY` | `156.3300` | `175.3800` | `+12.19%` | `8.17%` | `-0.83%` | `-11.25%` | `16` |
+| `EUR/USD` | `1.1050` | `1.0880` | `-1.54%` | `6.60%` | `-0.62%` | `-9.80%` | `20` |
+| `EUR/CHF` | `0.9260` | `0.9303` | `+0.46%` | `4.79%` | `-0.48%` | `-9.23%` | `22` |
+| `EUR/GBP` | `0.8690` | `0.8339` | `-4.04%` | `4.02%` | `-0.37%` | `-5.84%` | `21` |
+
+> **Methodological Notes:** (1) `12/2023` reflects the `2023-12-29` base quote returned by ECB before the `2024-01-01` holiday, so monthly return/volatility series start in `01/2024`. (2) **Max Drawdown** measures peak-to-trough decline of `EUR` against the quote currency. (3) **Shock Days** use a strictly causal 60-day shifted rolling Z-score (`|z| >= 2.5`) to prevent lookahead bias.
 
 ---
 
@@ -92,8 +94,8 @@ df["is_shock_day"] = df["return_zscore"].abs() >= 2.5
 
 ![Daily Return Correlation](assets/chart_03_return_correlation.png)
 
-- **Finding:** `EUR/CHF` and `EUR/JPY` show the strongest positive daily return co-movement (`r = +0.48`), whereas `EUR/BRL` is virtually uncorrelated or slightly negative against both `EUR/CHF` (`r = -0.075`) and `EUR/JPY` (`r = -0.026`).
-- **Recommended Action:** Use `CHF` and `JPY` liquidity positions as natural portfolio diversifiers rather than relying solely on `USD` (`r = +0.199` with `EUR/BRL`) when balancing European–Brazilian FX exposure.
+- **Finding:** `EUR/CHF` and `EUR/JPY` show the strongest positive daily return co-movement (`r = +0.48`), whereas `EUR/BRL` is virtually uncorrelated or slightly negative against both `EUR/CHF` (`r = -0.07`) and `EUR/JPY` (`r = -0.03`).
+- **Recommended Action:** Use `CHF` and `JPY` liquidity positions as natural portfolio diversifiers rather than relying solely on `USD` (`r = +0.20` with `EUR/BRL`) when balancing European–Brazilian FX exposure.
 
 <details>
 <summary>View Python implementation — Daily Return Correlation Matrix (03_statistical_eda.py)</summary>
