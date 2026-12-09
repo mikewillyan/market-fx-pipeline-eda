@@ -1,0 +1,15 @@
+{
+  "total_input_rows": 3765,
+  "duplicate_keys": 0,
+  "null_exchange_rates": 0,
+  "non_positive_rates": 0,
+  "expected_trading_days": 753,
+  "missing_days_by_pair": {
+    "EUR/BRL": 0,
+    "EUR/CHF": 0,
+    "EUR/GBP": 0,
+    "EUR/JPY": 0,
+    "EUR/USD": 0
+  },
+  "quality_passed": true
+}

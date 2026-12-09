@@ -1,0 +1,18 @@
+{
+  "source": "Frankfurter API (European Central Bank reference rates)",
+  "base_currency": "EUR",
+  "requested_start": "2024-01-01",
+  "requested_end": "2026-12-09",
+  "actual_min_date": "2023-12-29",
+  "actual_max_date": "2026-12-09",
+  "trading_days": 753,
+  "total_rows": 3765,
+  "currency_pairs": [
+    "EUR/BRL",
+    "EUR/CHF",
+    "EUR/GBP",
+    "EUR/JPY",
+    "EUR/USD"
+  ],
+  "ingested_at_utc": "2026-12-09T22:47:46Z"
+}
