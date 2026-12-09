@@ -24,6 +24,7 @@ Mesas de Tesouraria e FinTechs com operações internacionais entre Europa (`EUR
 | **1. Ingestão API** | [`01_api_ingestion.py`](python/01_api_ingestion.py) | Consulta cotações históricas diárias do ECB com retry/backoff e normaliza o payload JSON | `data/raw/fx_rates_raw.csv` (`3.765` linhas) |
 | **2. Qualidade & ETL** | [`02_data_quality_etl.py`](python/02_data_quality_etl.py) | Valida schema, duplicatas, nulos e taxas não positivas; gera retornos, médias móveis, volatilidade 30d, drawdown e flags de choque (Z-score) | `data/processed/fx_rates_enriched.csv` |
 | **3. EDA Estatística** | [`03_statistical_eda.py`](python/03_statistical_eda.py) | Calcula volatilidade anualizada, VaR diário (95%), drawdown máximo, regimes mensais e matriz de correlação | `data/processed/summary_metrics.csv` |
+| **4. Walkthrough Visual** | [`04_fx_eda_walkthrough.ipynb`](python/04_fx_eda_walkthrough.ipynb) | Notebook passo a passo documentando ingestão, Quality Gate, features, gráficos e síntese para tesouraria | Notebook executado com saídas e gráficos inline |
 
 **Relatório Automático de Qualidade (`data_quality_report.json`):** `3.765` linhas de entrada • `753` dias úteis por par • `0` chaves duplicadas • `0` valores nulos ou não positivos • `0` dias ausentes (`quality_passed: true`).
 
@@ -114,6 +115,9 @@ pip install -r requirements.txt
 python python/01_api_ingestion.py
 python python/02_data_quality_etl.py
 python python/03_statistical_eda.py
+
+# Opcional: abrir o walkthrough interativo passo a passo
+jupyter notebook python/04_fx_eda_walkthrough.ipynb
 ```
 
 ---
@@ -132,7 +136,8 @@ market-fx-pipeline-eda/
 ├── python/
 │   ├── 01_api_ingestion.py
 │   ├── 02_data_quality_etl.py
-│   └── 03_statistical_eda.py
+│   ├── 03_statistical_eda.py
+│   └── 04_fx_eda_walkthrough.ipynb
 ├── requirements.txt
 ├── README.md
 └── README.pt.md

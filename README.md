@@ -24,6 +24,7 @@ Cross-border FinTech and Private Banking desks operating across Europe (`EUR`, `
 | **1. API Ingestion** | [`01_api_ingestion.py`](python/01_api_ingestion.py) | Fetches historical ECB daily FX quotes with retry/backoff and flattens JSON payloads | `data/raw/fx_rates_raw.csv` (`3,765` rows) |
 | **2. Quality & ETL** | [`02_data_quality_etl.py`](python/02_data_quality_etl.py) | Validates schema, duplicates, nulls, and non-positive rates; engineers returns, MAs, 30d rolling volatility, drawdowns, and Z-score shock flags | `data/processed/fx_rates_enriched.csv` |
 | **3. Statistical EDA** | [`03_statistical_eda.py`](python/03_statistical_eda.py) | Computes annualized volatility, 95% daily VaR, max drawdown, monthly regimes, and daily return correlation matrix | `data/processed/summary_metrics.csv` |
+| **4. Visual Walkthrough** | [`04_fx_eda_walkthrough.ipynb`](python/04_fx_eda_walkthrough.ipynb) | Step-by-step notebook explaining ingestion, Quality Gate, engineered features, inline charts, and treasury takeaways | Executed notebook with inline tables & charts |
 
 **Automated Data Quality Report (`data_quality_report.json`):** `3,765` input rows • `753` trading days per pair • `0` duplicate keys • `0` null or non-positive rates • `0` missing trading days (`quality_passed: true`).
 
@@ -114,6 +115,9 @@ pip install -r requirements.txt
 python python/01_api_ingestion.py
 python python/02_data_quality_etl.py
 python python/03_statistical_eda.py
+
+# Optional: open the interactive step-by-step walkthrough
+jupyter notebook python/04_fx_eda_walkthrough.ipynb
 ```
 
 ---
@@ -132,7 +136,8 @@ market-fx-pipeline-eda/
 ├── python/
 │   ├── 01_api_ingestion.py
 │   ├── 02_data_quality_etl.py
-│   └── 03_statistical_eda.py
+│   ├── 03_statistical_eda.py
+│   └── 04_fx_eda_walkthrough.ipynb
 ├── requirements.txt
 ├── README.md
 └── README.pt.md
